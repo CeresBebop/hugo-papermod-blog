@@ -1,0 +1,61 @@
+{{- /*
+  Giscus 评论覆盖模板。
+  配置全部来自 hugo.yaml 的 params.giscus；未启用或必填项为空时不输出任何内容。
+  主题源码不修改，本文件位于站点根目录 layouts/partials/ 下自动覆盖主题同名文件。
+*/ -}}
+{{- $giscus := site.Params.giscus -}}
+{{- if and $giscus $giscus.enabled $giscus.repo $giscus.repoId $giscus.category $giscus.categoryId -}}
+<section class="comments" id="comments" aria-label="评论区">
+  <h2 class="comments-title">评论</h2>
+  <div id="giscus-container" class="giscus"></div>
+  <script>
+    (function () {
+      "use strict";
+      var container = document.getElementById("giscus-container");
+      if (!container) return;
+
+      var themeForPage = function () {
+        return document.body.classList.contains("dark") ? "transparent_dark" : "light";
+      };
+
+      var script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.setAttribute("data-repo", {{ $giscus.repo }});
+      script.setAttribute("data-repo-id", {{ $giscus.repoId }});
+      script.setAttribute("data-category", {{ $giscus.category }});
+      script.setAttribute("data-category-id", {{ $giscus.categoryId }});
+      script.setAttribute("data-mapping", {{ $giscus.mapping | default "pathname" }});
+      script.setAttribute("data-strict", {{ $giscus.strict | default "0" }});
+      script.setAttribute("data-reactions-enabled", {{ $giscus.reactionsEnabled | default "1" }});
+      script.setAttribute("data-emit-metadata", {{ $giscus.emitMetadata | default "0" }});
+      script.setAttribute("data-input-position", {{ $giscus.inputPosition | default "top" }});
+      script.setAttribute("data-theme", themeForPage());
+      script.setAttribute("data-lang", {{ $giscus.lang | default "zh-CN" }});
+      script.setAttribute("data-loading", {{ $giscus.loading | default "lazy" }});
+      container.appendChild(script);
+
+      // PaperMod 通过切换 body.dark 控制明暗主题；同步更新 Giscus iframe 主题。
+      var syncTheme = function () {
+        var frame = document.querySelector("iframe.giscus-frame");
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage(
+            { giscus: { setConfig: { theme: themeForPage() } } },
+            "https://giscus.app"
+          );
+        }
+      };
+
+      if ("MutationObserver" in window) {
+        new MutationObserver(syncTheme).observe(document.body, {
+          attributes: true,
+          attributeFilter: ["class"]
+        });
+      }
+      // iframe 创建后可能尚未加载完成，稍后补发一次当前主题。
+      window.setTimeout(syncTheme, 1200);
+    })();
+  </script>
+</section>
+{{- end -}}

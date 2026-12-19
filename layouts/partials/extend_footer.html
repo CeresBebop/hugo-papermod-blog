@@ -1,0 +1,133 @@
+{{- /*
+  按需加载技术写作扩展：
+    - Frontmatter math: true    -> 加载 KaTeX（样式在 head.html 中按需输出）
+    - Frontmatter mermaid: true -> 加载 Mermaid，并跟随 PaperMod 的 body.dark 切换主题
+  普通文章不输出任何脚本，避免拖慢首屏。
+*/ -}}
+
+{{- if .Params.math }}
+<script>
+  (function () {
+    "use strict";
+    var base = "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/";
+    var loadScript = function (src) {
+      return new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = function () { reject(new Error("Failed to load " + src)); };
+        document.head.appendChild(script);
+      });
+    };
+
+    loadScript(base + "katex.min.js")
+      .then(function () { return loadScript(base + "contrib/auto-render.min.js"); })
+      .then(function () {
+        var root = document.querySelector(".post-content") || document.body;
+        window.renderMathInElement(root, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false,
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+        });
+      })
+      .catch(function (error) { console.error("[KaTeX]", error); });
+  })();
+</script>
+{{- end }}
+
+{{- if .Params.mermaid }}
+<script>
+  (function () {
+    "use strict";
+    var MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+    var isDark = function () { return document.body.classList.contains("dark"); };
+
+    var loadScript = function (src) {
+      return new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = function () { reject(new Error("Failed to load " + src)); };
+        document.head.appendChild(script);
+      });
+    };
+
+    var config = function () {
+      return {
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: isDark() ? "dark" : "default"
+      };
+    };
+
+    var collectAndRender = function (mermaid) {
+      // Hugo/Chroma 会把 ```mermaid 渲染为 pre > code.language-mermaid（可能包在 .highlight 中）。
+      var blocks = document.querySelectorAll("pre > code.language-mermaid, .highlight code.language-mermaid");
+      if (!blocks.length) return;
+      blocks.forEach(function (code) {
+        var target = code.closest(".highlight") || code.closest("pre");
+        if (!target || target.closest(".mermaid")) return;
+        var source = code.textContent || "";
+        var holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.setAttribute("data-mermaid-source", source);
+        holder.textContent = source;
+        target.replaceWith(holder);
+      });
+      mermaid.initialize(config());
+      mermaid.run({ nodes: document.querySelectorAll(".mermaid") }).catch(function (error) {
+        console.error("[Mermaid]", error);
+      });
+    };
+
+    var rerenderForTheme = function (mermaid) {
+      var rendered = Array.prototype.slice.call(document.querySelectorAll(".mermaid"));
+      if (!rendered.length) return;
+      var fresh = rendered.map(function (node) {
+        var source = node.getAttribute("data-mermaid-source") || node.textContent || "";
+        var holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.setAttribute("data-mermaid-source", source);
+        holder.textContent = source;
+        node.replaceWith(holder);
+        return holder;
+      });
+      mermaid.initialize(config());
+      mermaid.run({ nodes: fresh }).catch(function (error) {
+        console.error("[Mermaid]", error);
+      });
+    };
+
+    loadScript(MERMAID_URL)
+      .then(function () {
+        var mermaid = window.mermaid;
+        if (!mermaid) throw new Error("Mermaid global is unavailable");
+        collectAndRender(mermaid);
+
+        var scheduled = false;
+        var scheduleRerender = function () {
+          if (scheduled) return;
+          scheduled = true;
+          window.requestAnimationFrame(function () {
+            scheduled = false;
+            rerenderForTheme(mermaid);
+          });
+        };
+
+        // PaperMod 切换主题时只修改 document.body 的 class（增加/移除 dark）。
+        new MutationObserver(scheduleRerender).observe(document.body, {
+          attributes: true,
+          attributeFilter: ["class"]
+        });
+      })
+      .catch(function (error) { console.error("[Mermaid]", error); });
+  })();
+</script>
+{{- end }}

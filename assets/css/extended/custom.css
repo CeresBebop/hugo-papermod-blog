@@ -1,0 +1,267 @@
+/*
+ * Ceres's Notes — PaperMod 扩展样式
+ * 主题已通过 assets/css/extended/*.css 自动拼接并压缩，无需修改 themes/PaperMod。
+ * 颜色全部复用 PaperMod 的 CSS 变量，.dark 暗黑模式自动继承。
+ */
+
+:root {
+  /* 主题默认 --main-width 为 720px；适度放宽正文阅读区，同时保持每行约 38–42 个汉字。 */
+  --main-width: 780px;
+
+  --cjk-sans: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
+  --cjk-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Code", Consolas,
+    "Liberation Mono", Menlo, "Noto Sans Mono CJK SC", monospace;
+}
+
+/* 全局中文无衬线字体栈；拉丁字符优先使用 Inter（如未安装则自然回退）。 */
+body {
+  font-family: var(--cjk-sans);
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 正文：行高 1.75，适合中文长文阅读；列表、引用与段落保持统一节奏。 */
+.post-content,
+.entry-content,
+.home-info .entry-content {
+  font-family: var(--cjk-sans);
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.post-content {
+  font-size: 16px;
+}
+
+.post-content p,
+.post-content li,
+.post-content dd,
+.post-content blockquote {
+  line-height: 1.75;
+}
+
+.post-content p {
+  margin: 1em 0;
+}
+
+.post-content h1,
+.post-content h2,
+.post-content h3,
+.post-content h4,
+.post-content h5,
+.post-content h6 {
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.post-content h2 {
+  margin-top: 2.2em;
+}
+
+.post-content h3 {
+  margin-top: 1.8em;
+}
+
+.post-content h2 + h3,
+.post-content h2 + h4 {
+  margin-top: 1em;
+}
+
+.post-content a {
+  text-underline-offset: 0.18em;
+}
+
+.post-content blockquote {
+  margin: 1.5em 0;
+  padding: 0.2em 1em;
+  color: var(--secondary);
+  border-inline-start: 3px solid var(--primary);
+  background: transparent;
+}
+
+.post-content blockquote p:first-child {
+  margin-top: 0;
+}
+
+.post-content blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* 图片与表格：自适应宽度，窄屏不撑破正文。 */
+.post-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.post-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.post-content table th,
+.post-content table td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+}
+
+/* 行内代码：圆角、等宽字体、随主题变量变化。 */
+.post-content code,
+.post-content kbd,
+.post-content samp,
+.post-content pre {
+  font-family: var(--cjk-mono);
+}
+
+.post-content code {
+  font-size: 0.88em;
+  line-height: 1.6;
+  padding: 0.15em 0.4em;
+  border-radius: 5px;
+}
+
+/* 代码块：10px 圆角，保留 Chroma 自带配色与横向滚动。 */
+.post-content .highlight:not(table) {
+  margin: 1.35em auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--code-block-bg) !important;
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.post-content .highlight pre {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 0;
+  background: var(--code-block-bg) !important;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.post-content .highlight pre code {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent !important;
+  font-size: 0.88em;
+  line-height: 1.65;
+  white-space: pre;
+  word-break: normal;
+}
+
+/* 代码块右上角的一键复制按钮（脚本由主题提供）。 */
+.copy-code {
+  font-family: var(--cjk-sans);
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 4px 9px;
+  border-radius: 0 0 0 8px;
+  border: 1px solid var(--border);
+  background: var(--entry);
+  color: var(--secondary);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.copy-code:hover,
+.copy-code:focus-visible {
+  color: var(--primary);
+  background: var(--tertiary);
+}
+
+/* 文章内嵌 HTML：<details> / <summary> / <kbd> */
+.post-content details {
+  margin: 1.35em 0;
+  padding: 0.75em 1em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--entry);
+}
+
+.post-content summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.post-content details[open] summary {
+  margin-bottom: 0.6em;
+}
+
+.post-content kbd {
+  display: inline-block;
+  margin: 0 0.15em;
+  padding: 0.1em 0.45em;
+  font-size: 0.82em;
+  line-height: 1.4;
+  color: var(--primary);
+  background: var(--entry);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+/* KaTeX：公式过长时允许横向滚动；仅 math: true 的页面会加载其样式。 */
+.post-content .katex {
+  font-size: 1.05em;
+}
+
+.post-content .katex-display {
+  margin: 1.25em 0;
+  padding: 0.35em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Mermaid：图表居中，背景透明，适配暗黑模式。 */
+.post-content .mermaid {
+  margin: 1.5em auto;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.post-content .mermaid svg {
+  max-width: 100%;
+  height: auto;
+  background: transparent !important;
+}
+
+/* Giscus 评论区 */
+#comments {
+  margin-top: calc(var(--gap) * 2);
+  padding-top: var(--content-gap);
+  border-top: 1px solid var(--border);
+}
+
+.comments-title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+@media (max-width: 768px) {
+  .post-content {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .post-content .highlight pre {
+    padding: 12px 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-code {
+    transition: none;
+  }
+}

@@ -1,0 +1,30 @@
+# Hugo 构建产物
+/public/
+/resources/_gen/
+/resources/
+.hugo_build.lock
+
+# 本地预览缓存
+.hugo_stats.json
+.cache/
+
+# 环境变量与密钥（不要提交）
+.env
+.env.*
+!.env.example
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Node 工具（如后续接入 Pages Functions 或前端工具链）
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+
+# Cloudflare / Wrangler 本地状态
+.wrangler/
+.dev.vars

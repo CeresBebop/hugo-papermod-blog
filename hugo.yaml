@@ -1,0 +1,250 @@
+# ============================================================================
+# Ceres's Notes — Hugo + PaperMod 站点配置
+# 文档：https://gohugo.io/configuration/  |  https://github.com/adityatelange/hugo-PaperMod/wiki
+# ============================================================================
+
+baseURL: "https://blog.example.com/"
+title: "Ceres's Notes"
+theme: "PaperMod"
+
+# 默认语言为中文；后续增加英文时，在 languages 下追加 en 语言块即可。
+# 注意：Hugo 0.158+ 用 locale 取代了已弃用的 languageCode（旧写法 languageCode: zh-cn），
+# 因此这里使用 locale，既保持 zh-cn 的语言代码，也避免构建弃用警告。
+locale: "zh-cn"
+defaultContentLanguage: "zh"
+defaultContentLanguageInSubdir: false
+hasCJKLanguage: true
+timeZone: "Asia/Shanghai"
+enableRobotsTXT: true
+enableEmoji: true
+summaryLength: 120
+
+# 构建行为
+buildDrafts: false
+buildFuture: false
+buildExpired: false
+
+# Hugo 0.128+ 的分页配置（不再使用已废弃的 paginate）
+pagination:
+  pagerSize: 10
+  path: page
+
+# 分类法：文章可同时使用 tags / categories / series
+taxonomies:
+  category: categories
+  tag: tags
+  series: series
+
+permalinks:
+  posts: "/posts/:slug/"
+
+# 首页必须输出 JSON，供 PaperMod 的 Fuse.js 本地搜索读取 index.json
+outputs:
+  home: [HTML, RSS, JSON]
+  section: [HTML, RSS]
+  taxonomy: [HTML, RSS]
+  term: [HTML, RSS]
+
+# 全文 RSS 的输出数量上限（站点文章增多后可调大）
+services:
+  rss:
+    limit: 50
+
+# 菜单：首页 / 归档 / 标签 / 搜索 / 关于
+menu:
+  main:
+    - identifier: home
+      name: 首页
+      url: /
+      weight: 10
+    - identifier: archives
+      name: 归档
+      url: /archives/
+      weight: 20
+    - identifier: tags
+      name: 标签
+      url: /tags/
+      weight: 30
+    - identifier: search
+      name: 搜索
+      url: /search/
+      weight: 40
+    - identifier: about
+      name: 关于
+      url: /about/
+      weight: 50
+
+markup:
+  goldmark:
+    renderer:
+      # 允许文章内嵌少量受控 HTML，例如 <details>、<kbd>、<summary>
+      unsafe: true
+      hardWraps: false
+    extensions:
+      # 让 LaTeX 数学公式原样通过 Goldmark，交给按需加载的 KaTeX 渲染
+      passthrough:
+        enable: true
+        delimiters:
+          block:
+            - ['\[', '\]']
+            - ['$$', '$$']
+          inline:
+            - ['\(', '\)']
+            - ['$', '$']
+  highlight:
+    # 使用 Hugo 内置 Chroma，输出 CSS class；PaperMod 已内置对应高亮样式。
+    # 不要再额外引入 highlight.js。
+    noClasses: false
+    codeFences: true
+    guessSyntax: false
+    lineNos: false
+    lineNumbersInTable: false
+    tabWidth: 2
+    style: "catppuccin-macchiato"
+  tableOfContents:
+    startLevel: 2
+    endLevel: 5
+    ordered: false
+
+minify:
+  minifyOutput: true
+
+params:
+  env: "production"
+  description: "记录工程实践、系统设计与持续学习。专注于可维护的代码、清晰的文档，以及把想法做成可运行的系统。"
+  keywords: ["Ceres", "技术博客", "Hugo", "PaperMod", "软件工程", "系统设计", "静态站点"]
+  author: "Ceres"
+  DateFormat: "2006-01-02"
+
+  # 主题与阅读体验
+  defaultTheme: "auto"
+  disableThemeToggle: false
+  ShowReadingTime: true
+  ShowWordCount: true
+  ShowToc: true
+  TocOpen: false
+  UseHugoToc: true
+  ShowBreadCrumbs: true
+  ShowCodeCopyButtons: true
+  ShowPostNavLinks: true
+  ShowShareButtons: false
+  ShowRssButtonInSectionTermList: true
+  ShowPageNums: true
+  ShowAllPagesInArchive: false
+  ShowFullTextinRSS: true
+  mainSections: ["posts"]
+  comments: true
+  hideFooter: false
+  disableScrollToTop: false
+  disableSpecial1stPost: false
+  disableAnchoredHeadings: false
+
+  # --------------------------------------------------------------------------
+  # 站点图标与默认分享图：保持留空占位，不要在未放入文件时填写路径。
+  # 后续：
+  #   1) 将 favicon.ico / favicon-16x16.png / favicon-32x32.png /
+  #      apple-touch-icon.png / safari-pinned-tab.svg 放入 static/ 根目录；
+  #      如需使用 assets/，请通过 Hugo Pipes 发布后填写对应 URL。
+  #   2) 将默认分享图放入 static/images/og-default.png，然后在 images 中填写
+  #      ["/images/og-default.png"]；未配置时 OG/Twitter Card 会自动省略图片标签。
+  #   3) 文章封面放在对应 Page Bundle 目录，并在 Frontmatter 的 cover.image 填写文件名。
+  # --------------------------------------------------------------------------
+  assets:
+    favicon: ""
+    favicon16x16: ""
+    favicon32x32: ""
+    apple_touch_icon: ""
+    safari_pinned_tab: ""
+    theme_color: "#1d1e20"
+    msapplication_TileColor: "#1d1e20"
+    disableFingerprinting: false
+    disableScrollBarStyle: false
+  images: []
+
+  label:
+    text: "Ceres's Notes"
+    icon: ""
+    iconHeight: 30
+
+  cover:
+    hidden: false
+    hiddenInList: false
+    hiddenInSingle: false
+    linkFullImages: true
+
+  # 首页：简洁个人简介 + 社交图标 + 最近文章列表（不使用轮播大图）
+  homeInfoParams:
+    Title: "你好，我是 Ceres 👋"
+    Content: "这里记录我的工程实践、系统设计与持续学习。专注可维护的代码、清晰的文档，以及把想法做成可运行的系统。"
+    AlignSocialIconsTo: "left"
+
+  socialIcons:
+    - name: "github"
+      url: "https://github.com/CeresBebop"
+      title: "GitHub"
+    - name: "rss"
+      url: "/index.xml"
+      title: "RSS"
+    # 如需展示邮箱，取消下面注释并替换为你的地址：
+    # - name: "email"
+    #   url: "mailto:you@example.com"
+    #   title: "Email"
+
+  # Fuse.js 本地搜索：PaperMod 的 fastsearch.js 读取的是全小写键名。
+  # 中文没有空格分词，因此开启 ignorelocation、适当放宽 threshold/distance，
+  # 让整篇文章的标题、摘要和正文都参与匹配。
+  fuseOpts:
+    iscasesensitive: false
+    includescore: false
+    includematches: false
+    minmatchcharlength: 1
+    shouldsort: true
+    findallmatches: false
+    keys: ["title", "permalink", "summary", "content"]
+    location: 0
+    threshold: 0.3
+    distance: 1000
+    ignorelocation: true
+    limit: 20
+
+  # --------------------------------------------------------------------------
+  # 轻量统计开关占位：默认全部关闭，本地预览不加载；生产环境启用后才会注入脚本。
+  # 二选一即可：
+  #   Cloudflare Web Analytics：enabled: true，并填写 token（Pages 控制台也可开启）
+  #   Umami：enabled: true，并填写 websiteId 与自托管/云端脚本 src
+  # --------------------------------------------------------------------------
+  analytics:
+    cloudflare:
+      enabled: false
+      token: ""
+    umami:
+      enabled: false
+      websiteId: ""
+      src: "https://analytics.umami.is/script.js"
+
+  # --------------------------------------------------------------------------
+  # Giscus 评论占位：默认关闭；enabled: false 或任一必填项为空时不会输出评论脚本。
+  # 前往 https://giscus.app 选择仓库、Discussion 分类后，填入下面四项：
+  #   repo: "owner/repo"
+  #   repoId: "R_..."
+  #   category: "Announcements"
+  #   categoryId: "DIC_..."
+  # 然后将 enabled 改为 true。
+  # --------------------------------------------------------------------------
+  giscus:
+    enabled: false
+    repo: ""
+    repoId: ""
+    category: ""
+    categoryId: ""
+    mapping: "pathname"
+    strict: "0"
+    reactionsEnabled: "1"
+    emitMetadata: "0"
+    inputPosition: "top"
+    lang: "zh-CN"
+    loading: "lazy"
+
+  footer:
+    hideCopyright: false
+    text: "记录 · 思考 · 分享"
